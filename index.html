@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8e6e1">
+  <title>Chúc mừng sinh nhật, Alis!</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #442735;
+      --accent: #833b54;
+      --accent-dark: #652741;
+      --paper: #fffaf4;
+      --line: #ebc9c9;
+      --muted: #745565;
+      font-family: system-ui, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: clamp(16px, 5vw, 48px);
+      color: var(--ink);
+      background: radial-gradient(ellipse at 50% 0%, #fff3dd, transparent 58%), #f8e6e1;
+    }
+    main { width: min(100%, 36rem); }
+    section {
+      padding: clamp(24px, 7vw, 58px);
+      border: 1px solid #fff;
+      border-radius: 28px;
+      background: var(--paper);
+      box-shadow: 0 20px 70px #743b4420;
+      text-align: center;
+    }
+    h1, h2 {
+      margin: 0 0 1rem;
+      font: 600 clamp(2rem, 7vw, 3.6rem)/1.08 Georgia, serif;
+      overflow-wrap: anywhere;
+    }
+    p { margin: 0.8rem 0; color: var(--muted); line-height: 1.7; }
+    .salutation { color: var(--accent-dark); font-weight: 650; }
+    .letter { text-align: left; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 1.75rem;
+    }
+    button {
+      min-height: 46px;
+      padding: 0.65rem 1.15rem;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    button:hover { background: var(--accent-dark); }
+    button.secondary { border-color: var(--line); background: transparent; color: var(--accent-dark); }
+    button.secondary:hover { background: #f8e6e1; }
+    :focus-visible { outline: 3px solid #ac5972; outline-offset: 4px; }
+    .envelope {
+      width: 116px;
+      height: 78px;
+      display: grid;
+      place-items: center;
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      margin: 0 auto 1.75rem;
+      border-radius: 8px;
+      color: #fff;
+      background: #eeb4b8;
+      box-shadow: 0 8px 18px #833b5427;
+    }
+    .envelope::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: #dd939e;
+      clip-path: polygon(0 0, 100% 0, 50% 73%);
+    }
+    .envelope span {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      transform: translateY(10px);
+      border-radius: 50%;
+      background: var(--accent);
+      font-size: 17px;
+    }
+    .memories {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 1.25rem 0;
+    }
+    figure {
+      min-width: 0;
+      margin: 0;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+    }
+    figure img, .photo-placeholder {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 7px;
+    }
+    figure img { display: block; object-fit: cover; }
+    .photo-placeholder {
+      display: grid;
+      place-items: center;
+      background: #f8e6e1;
+      color: var(--accent);
+      font-size: 2rem;
+    }
+    figcaption { padding: 8px 2px 2px; color: var(--muted); font-size: 0.9rem; }
+    .cake {
+      position: relative;
+      width: 154px;
+      height: 71px;
+      margin: 65px auto 20px;
+      border-radius: 15px 15px 8px 8px;
+      background: linear-gradient(#f5bac7 0 35%, #b86b82 36% 44%, #f5bac7 45% 68%, #b86b82 69% 77%, #f5bac7 78%);
+      box-shadow: 0 6px 0 5px #f2e1d7;
+    }
+    .candle {
+      position: absolute;
+      left: calc(50% - 5px);
+      bottom: 100%;
+      width: 10px;
+      height: 30px;
+      border-radius: 4px 4px 0 0;
+      background: repeating-linear-gradient(135deg, #fff1d1 0 5px, #d989a1 5px 9px);
+    }
+    .flame {
+      position: absolute;
+      bottom: 34px;
+      left: -2px;
+      width: 14px;
+      height: 23px;
+      border-radius: 70% 45% 55% 55%;
+      background: #ffb64e;
+      box-shadow: 0 0 18px #ffae46;
+      animation: flicker 0.9s ease-in-out infinite alternate;
+      transform-origin: bottom;
+    }
+    @keyframes flicker { to { transform: rotate(8deg) scale(0.88); } }
+    .celebration { color: var(--accent); }
+    .confetti {
+      position: fixed;
+      z-index: 2;
+      top: -1rem;
+      width: 8px;
+      height: 13px;
+      pointer-events: none;
+      animation: fall 1.7s ease-in forwards;
+    }
+    @keyframes fall { to { transform: translateY(105vh) rotate(620deg); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      .flame { animation: none; }
+      .confetti { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Trình tự mở thiệp được lấy cảm hứng từ Happy Birthday AI v2 của Itz-Murali. -->
+  <main>
+    <section id="greeting" aria-labelledby="greeting-title">
+      <div class="envelope" aria-hidden="true"><span>♥</span></div>
+      <h1 id="greeting-title" tabindex="-1">Chúc mừng sinh nhật, Alis!</h1>
+      <p>Tớ có một món quà nhỏ dành cho cậu.</p>
+      <div class="actions">
+        <button type="button" data-go="letter">Mở thiệp</button>
+      </div>
+    </section>
+
+    <section id="letter" aria-labelledby="letter-title" hidden>
+      <h2 id="letter-title" tabindex="-1">Một lá thư gửi Alis</h2>
+      <div class="letter">
+        <p class="salutation">Alis à,</p>
+        <p>Hôm nay là ngày của cậu. Tớ mong cậu có một ngày thật vui, được ăn món mình thích và nghe những lời dễ thương từ những người cậu yêu quý.</p>
+        <p>Cảm ơn cậu vì những chuyện nhỏ mà mỗi lần nhớ lại tớ vẫn thấy vui. Chúc cậu tuổi mới có thêm nhiều dịp để làm điều mình thích và ở bên những người khiến cậu thấy thoải mái.</p>
+      </div>
+      <div class="actions">
+        <button type="button" class="secondary" data-go="greeting">Quay lại</button>
+        <button type="button" data-go="memories">Xem kỷ niệm</button>
+      </div>
+    </section>
+
+    <section id="memories" aria-labelledby="memories-title" hidden>
+      <h2 id="memories-title" tabindex="-1">Góc kỷ niệm</h2>
+      <div class="memories">
+        <!-- Khi có ảnh thật, thay phần giữ chỗ bằng ảnh và thêm chú thích. -->
+        <figure>
+          <div class="photo-placeholder" aria-hidden="true">✿</div>
+          <figcaption>Kỷ niệm thứ nhất</figcaption>
+        </figure>
+        <figure>
+          <div class="photo-placeholder" aria-hidden="true">♡</div>
+          <figcaption>Kỷ niệm thứ hai</figcaption>
+        </figure>
+      </div>
+      <div class="actions">
+        <button type="button" class="secondary" data-go="letter">Quay lại</button>
+        <button type="button" data-go="cake">Đến phần thổi nến</button>
+      </div>
+    </section>
+
+    <section id="cake" aria-labelledby="cake-title" hidden>
+      <h2 id="cake-title" tabindex="-1">Ước một điều nhé!</h2>
+      <div class="cake" aria-hidden="true">
+        <div class="candle"><div class="flame" id="flame"></div></div>
+      </div>
+      <p id="candle-message" role="status">Nghĩ về điều cậu mong nhất trong tuổi mới.</p>
+      <div class="actions">
+        <button type="button" class="secondary" data-go="memories">Quay lại</button>
+        <button type="button" id="blow">Thổi nến</button>
+        <button type="button" id="open-wishes" data-go="wishes" hidden>Xem lời chúc</button>
+      </div>
+    </section>
+
+    <section id="wishes" aria-labelledby="wishes-title" hidden>
+      <h2 id="wishes-title" class="celebration" tabindex="-1">Mừng tuổi mới, Alis!</h2>
+      <p>Chúc cậu có thật nhiều ngày bình yên, nhiều chuyến đi vui và đủ can đảm để thử những điều cậu vẫn luôn muốn làm.</p>
+      <p>Và mong điều ước vừa rồi của cậu sớm thành hiện thực. ♡</p>
+      <div class="actions">
+        <button type="button" class="secondary" data-go="cake">Quay lại</button>
+        <button type="button" data-go="greeting" id="restart">Xem lại từ đầu</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const screens = document.querySelectorAll('main > section');
+    const flame = document.getElementById('flame');
+    const blowButton = document.getElementById('blow');
+    const wishesButton = document.getElementById('open-wishes');
+    const candleMessage = document.getElementById('candle-message');
+
+    function celebrate() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const colors = ['#b55177', '#ed9989', '#efb64f', '#8e9e7b'];
+      for (let index = 0; index < 28; index++) {
+        const piece = document.createElement('span');
+        piece.className = 'confetti';
+        piece.setAttribute('aria-hidden', 'true');
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.backgroundColor = colors[index % colors.length];
+        piece.style.animationDelay = Math.random() * 0.6 + 's';
+        piece.addEventListener('animationend', () => piece.remove());
+        document.body.append(piece);
+      }
+    }
+
+    document.querySelectorAll('[data-go]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const target = document.getElementById(button.dataset.go);
+        screens.forEach((screen) => { screen.hidden = screen !== target; });
+        target.querySelector('h1, h2').focus();
+        window.scrollTo(0, 0);
+        if (target.id === 'wishes') celebrate();
+      });
+    });
+
+    blowButton.addEventListener('click', () => {
+      flame.hidden = true;
+      candleMessage.textContent = 'Nến đã tắt rồi. Chúc điều ước của cậu thành hiện thực!';
+      blowButton.hidden = true;
+      wishesButton.hidden = false;
+      wishesButton.focus();
+    });
+
+    document.getElementById('restart').addEventListener('click', () => {
+      flame.hidden = false;
+      candleMessage.textContent = 'Nghĩ về điều cậu mong nhất trong tuổi mới.';
+      wishesButton.hidden = true;
+      blowButton.hidden = false;
+      document.querySelectorAll('.confetti').forEach((piece) => piece.remove());
+    });
+  </script>
+</body>
+</html>
