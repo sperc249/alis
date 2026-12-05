@@ -205,7 +205,13 @@
     }
     .greeting-stickers img:first-child { object-position: left center; }
     .greeting-stickers img:last-child { object-position: right center; }
-    .greeting-stickers .sticker-plane { width: min(30%, 118px); }
+    .greeting-stickers .sticker-plane {
+      position: absolute;
+      inset-block-start: max(4px, env(safe-area-inset-top, 0px));
+      inset-inline-end: max(clamp(20px, 5vw, 52px), calc((100% - 36rem) / 2 + 4px), env(safe-area-inset-right, 0px));
+      width: min(28vw, 118px);
+      object-position: right top;
+    }
     .greeting-stickers .sticker-skate { transform: rotate(27deg); object-position: center; }
     .greeting-stickers-top { margin-bottom: 4px; }
     .greeting-stickers-bottom { margin-top: 5px; }
