@@ -43,7 +43,6 @@
     }
     p { margin: 0.8rem 0; color: var(--muted); line-height: 1.7; }
     .salutation { color: var(--accent-dark); font-weight: 650; }
-    .letter { text-align: left; }
     .actions {
       display: flex;
       flex-wrap: wrap;
@@ -246,34 +245,39 @@
       clip-path: inset(50%);
       white-space: nowrap;
     }
-    .letter-pages {
-      --rule: max(17px, 4.264cqw);
-      display: grid;
-      gap: 12px;
-    }
     .letter-sheet {
-      position: relative;
-      min-width: 0;
-      height: calc(var(--rule) * 33.14);
-      background: #f8fbff url("assets/cinna/kuromi-letter.png") center / 100% 100% no-repeat;
+      --rule: clamp(20px, 4.3cqw, 25px);
+      border-style: solid;
+      border-color: transparent;
+      border-width: 28.26cqw 12.64cqw 80.3cqw;
+      border-image: url("assets/cinna/kuromi-letter.png") 208 93 591 93 fill stretch;
     }
     .letter-writing {
-      position: absolute;
-      top: calc(var(--rule) * 7.13 - var(--baseline-offset, 0px));
-      inset-inline: 13.4%;
+      padding-inline: 5px;
       color: #25496c;
+      background-color: #fdfdfe;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0 calc(var(--rule) - 3px),
+        #cad8ec calc(var(--rule) - 3px) calc(var(--rule) - 2px),
+        transparent calc(var(--rule) - 2px) var(--rule)
+      );
       text-align: left;
-      font-size: clamp(13px, 2.7cqw, 17px);
+      font-size: clamp(14px, 2.8cqw, 16px);
       line-height: var(--rule);
+      overflow-wrap: anywhere;
     }
-    .letter-line {
-      height: var(--rule);
-      white-space: nowrap;
+    .letter-writing p {
+      margin: 0;
+      color: inherit;
+      line-height: inherit;
     }
-    .letter-line:nth-child(n + 9) { margin-inline-start: 15cqw; }
-    .letter-line:nth-child(n + 12) { margin-inline-end: 24cqw; }
-    .letter-line span { display: inline-block; }
-    .letter-baseline { width: 0; height: 0; }
+    .letter-writing p + p { margin-top: var(--rule); }
+    .letter-writing p.salutation + p { margin-top: 0; }
+    .letter-writing .letter-justified {
+      text-align: justify;
+      text-align-last: start;
+    }
     #letter > .actions { margin-top: 12px; }
   </style>
 </head>
@@ -314,13 +318,13 @@
 
     <section id="letter" aria-labelledby="letter-title" hidden>
       <h2 id="letter-title" class="letter-accessible" tabindex="-1">Thư gửi Alis</h2>
-      <div class="letter" id="letter-source">
-        <p class="salutation">Hi Alis,</p>
-        <p>Ban đầu anh thấy cái đèn không còn chỗ để viết nên mới nghĩ ra cách làm web này. Nhưng bây giờ lại chẳng biết phải viết gì cả. Giờ mà viết mấy câu chúc bình thường như mọi người vẫn hay chúc thì cảm giác nó lại khách sáo với xa lạ quá nhỉ:)).</p>
-        <p>Thật ra sau khi đọc được bài đăng lại trên tiktok của em, anh cũng muốn tặng sweater lắm nhưng anh nghĩ là 90% em sẽ từ chối nên anh đổi phương án khác an toàn hơn và thế là có món quà này. Hi vọng là em không chê. Cũng không biết phải nói gì nữa, chúc cho mọi lựa chọn trong đời của em đều đúng đắn, có thể tìm được một người phù hợp để chia sẻ, đừng cố gồng gánh mọi thứ quá sức.</p>
-        <p>"Biết là bận rồi, nhưng mà để ý bản thân một tý."</p>
+      <div class="letter-sheet">
+        <div class="letter-writing">
+          <p class="salutation">Hi Alis,</p>
+          <p>Ban đầu anh thấy cái đèn không còn chỗ để viết nên mới nghĩ ra cách làm web này. Nhưng bây giờ lại chẳng biết phải viết gì cả. Giờ mà viết mấy câu chúc bình thường như mọi người vẫn hay chúc thì cảm giác nó lại khách sáo với xa lạ quá nhỉ:)).</p>
+          <p class="letter-justified">Thật ra sau khi đọc được bài đăng lại trên tiktok của em, anh cũng muốn tặng sweater lắm nhưng anh nghĩ là 90% em sẽ từ chối nên anh đổi phương án khác an toàn hơn và thế là có món quà này. Hi vọng là em không chê.</p>
+        </div>
       </div>
-      <div class="letter-pages" id="letter-pages" aria-hidden="true"></div>
       <div class="actions">
         <button type="button" class="secondary" data-go="greeting">Quay lại</button>
         <button type="button" data-go="memories">Xem kỷ niệm</button>
@@ -449,72 +453,6 @@
     audio.addEventListener('error', () => setMusicStatus('Bài này chưa phát được. Bạn có thể chọn Bài tiếp.'));
     setTrack();
 
-    const letter = document.getElementById('letter');
-    const letterSource = document.getElementById('letter-source');
-    const letterPages = document.getElementById('letter-pages');
-    const rowsPerSheet = 17;
-    let letterWidth = 0;
-
-    function renderLetter() {
-      const width = letterPages.clientWidth;
-      if (!width || width === letterWidth) return;
-      letterWidth = width;
-      letterPages.replaceChildren();
-
-      let writing;
-      let rowCount = rowsPerSheet;
-      function addRow(salutation) {
-        if (rowCount === rowsPerSheet) {
-          const sheet = document.createElement('div');
-          sheet.className = 'letter-sheet';
-          writing = document.createElement('div');
-          writing.className = 'letter-writing';
-          sheet.append(writing);
-          letterPages.append(sheet);
-          rowCount = 0;
-        }
-
-        const row = document.createElement('div');
-        row.className = salutation ? 'letter-line salutation' : 'letter-line';
-        const line = document.createElement('span');
-        row.append(line);
-        writing.append(row);
-
-        if (rowCount === 0) {
-          const baseline = document.createElement('span');
-          baseline.className = 'letter-baseline';
-          row.append(baseline);
-          const offset = baseline.getBoundingClientRect().top - row.getBoundingClientRect().top;
-          writing.style.setProperty('--baseline-offset', offset + 'px');
-          baseline.remove();
-        }
-        rowCount++;
-        return { row, line };
-      }
-
-      letterSource.querySelectorAll('p').forEach((paragraph, index) => {
-        const words = paragraph.textContent.trim().split(/\s+/);
-        if (!words[0]) return;
-        if (index > 0 && rowCount < rowsPerSheet - 1) addRow(false);
-        const salutation = paragraph.classList.contains('salutation');
-        let { row, line } = addRow(salutation);
-        for (const word of words) {
-          const previous = line.textContent;
-          line.textContent = previous ? previous + ' ' + word : word;
-          if (previous && line.offsetWidth > row.clientWidth) {
-            line.textContent = previous;
-            ({ row, line } = addRow(salutation));
-            line.textContent = word;
-          }
-        }
-      });
-      letterSource.classList.add('letter-accessible');
-    }
-
-    window.addEventListener('resize', () => {
-      if (!letter.hidden) renderLetter();
-    });
-
     function celebrate() {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const colors = ['#b55177', '#ed9989', '#efb64f', '#8e9e7b'];
@@ -534,7 +472,6 @@
       button.addEventListener('click', () => {
         const target = document.getElementById(button.dataset.go);
         screens.forEach((screen) => { screen.hidden = screen !== target; });
-        if (target === letter) renderLetter();
         target.querySelector('h1, h2').focus({ preventScroll: true });
         window.scrollTo(0, 0);
         if (target.id === 'letter') openMusic();
