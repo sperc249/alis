@@ -246,7 +246,7 @@
       white-space: nowrap;
     }
     .letter-sheet {
-      --rule: calc(4.264cqw + 4px);
+      --rule: calc(4.264cqw + 5px);
       position: relative;
       height: calc(var(--rule) * 33.14);
       background: #f8fbff url("assets/cinna/kuromi-letter.png") center / 100% 100% no-repeat;
@@ -257,7 +257,7 @@
       inset-inline: calc(13.2% - 0.5px);
       color: #25496c;
       text-align: left;
-      font-size: var(--letter-font, calc(clamp(11px, 3.93cqw, 17px) + 1px));
+      font-size: var(--letter-font, clamp(13px, 4.5cqw, 24px));
       line-height: var(--rule);
       overflow-wrap: anywhere;
     }
@@ -462,19 +462,22 @@
     function fitLetter() {
       if (letterSection.hidden) return;
       letterWriting.style.removeProperty('--letter-font');
-      letterWriting.style.removeProperty('--paragraph-gap');
+      letterWriting.style.setProperty('--paragraph-gap', '0px');
       const type = window.getComputedStyle(letterWriting);
       const lineHeight = parseFloat(type.lineHeight);
-      const availableHeight = 17 * lineHeight + 1;
-      if (letterWriting.getBoundingClientRect().height > availableHeight) {
-        letterWriting.style.setProperty('--paragraph-gap', '0px');
-      }
+      // The 18th original rule crosses the upper edge of the left illustration.
+      const safeRows = 17;
+      const availableHeight = safeRows * lineHeight + 1;
 
       let fontSize = parseFloat(type.fontSize);
       while (letterWriting.getBoundingClientRect().height > availableHeight && fontSize > 9) {
         fontSize -= 0.25;
         letterWriting.style.setProperty('--letter-font', fontSize + 'px');
       }
+
+      const linesUsed = Math.round(letterWriting.getBoundingClientRect().height / lineHeight);
+      const spareLines = Math.max(0, safeRows - linesUsed);
+      letterWriting.style.setProperty('--paragraph-gap', spareLines * lineHeight + 'px');
 
       const baseline = document.createElement('span');
       baseline.className = 'letter-baseline';
