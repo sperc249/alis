@@ -246,14 +246,14 @@
       white-space: nowrap;
     }
     .letter-sheet {
-      --rule: 4.264cqw;
+      --rule: calc(4.264cqw + 2px);
       position: relative;
-      aspect-ratio: 736 / 1040;
-      background: #f8fbff url("assets/cinna/kuromi-letter.png") center / contain no-repeat;
+      height: calc(var(--rule) * 33.14);
+      background: #f8fbff url("assets/cinna/kuromi-letter.png") center / 100% 100% no-repeat;
     }
     .letter-writing {
       position: absolute;
-      top: calc(30.43cqw - var(--baseline-offset, 3.1cqw));
+      top: calc(var(--rule) * 7.1365 - var(--baseline-offset, 3.1cqw));
       inset-inline: calc(13.2% - 0.5px);
       color: #25496c;
       text-align: left;
