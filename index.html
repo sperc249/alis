@@ -172,11 +172,37 @@
       .flame { animation: none; }
       .confetti { display: none; }
     }
+    .music-panel {
+      margin: 0 0 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border: 1px solid var(--line, #ebc9c9);
+      border-radius: 16px;
+      background: var(--paper, #fffaf4);
+    }
+    .music-panel p { margin: 0; }
+    #music-track { color: var(--ink, #442735); font-weight: 700; }
+    .music-controls { display: flex; flex-wrap: wrap; gap: 6px; }
+    .music-controls button { font-size: 0.875rem; }
+    #music-status { flex-basis: 100%; font-size: 0.875rem; }
   </style>
 </head>
 <body>
   <!-- Trình tự mở thiệp được lấy cảm hứng từ Happy Birthday AI v2 của Itz-Murali. -->
   <main>
+    <aside class="music-panel" id="music-panel" aria-label="Nhạc nền" hidden>
+      <p id="music-track" aria-live="polite"></p>
+      <div class="music-controls">
+        <button class="secondary" type="button" id="music-toggle">Bật nhạc</button>
+        <button class="secondary" type="button" id="music-next">Bài tiếp</button>
+      </div>
+      <audio id="background-music" preload="none"></audio>
+      <p id="music-status" role="status" hidden></p>
+    </aside>
     <section id="greeting" aria-labelledby="greeting-title">
       <div class="envelope" aria-hidden="true"><span>♥</span></div>
       <h1 id="greeting-title" tabindex="-1">Happy Birthday, Alis!</h1>
@@ -250,6 +276,78 @@
     const wishesButton = document.getElementById('open-wishes');
     const candleMessage = document.getElementById('candle-message');
 
+    const tracks = [
+      { title: 'Hai Mươi Hai', file: 'hai mươi hai.m4a' },
+      { title: 'Ai Ngoài Anh', file: 'ai ngoài anh.m4a' },
+      { title: 'Xương Rồng', file: 'Xương rồng.m4a' },
+      { title: 'Không Buông', file: 'Không Buông.m4a' },
+      { title: 'Tìm Em', file: 'tìm em.m4a' },
+    ];
+    const musicPanel = document.getElementById('music-panel');
+    const audio = document.getElementById('background-music');
+    const title = document.getElementById('music-track');
+    const toggle = document.getElementById('music-toggle');
+    const status = document.getElementById('music-status');
+    let currentTrack = 0;
+    let playbackVersion = 0;
+
+    function setMusicStatus(message) {
+      status.textContent = message;
+      status.hidden = !message;
+    }
+
+    function setTrack() {
+      const track = tracks[currentTrack];
+      title.textContent = track.title;
+      audio.src = './' + encodeURIComponent(track.file);
+      setMusicStatus('');
+    }
+
+    function syncMusicButton() {
+      toggle.textContent = audio.paused ? 'Bật nhạc' : 'Tắt nhạc';
+    }
+
+    function playMusic() {
+      const version = ++playbackVersion;
+      setMusicStatus('');
+      audio.play().catch((error) => {
+        if (version !== playbackVersion) return;
+        syncMusicButton();
+        const message = error.name === 'NotAllowedError'
+          ? 'Bấm Bật nhạc để nghe.'
+          : 'Bài này chưa phát được. Bạn có thể chọn Bài tiếp.';
+        setMusicStatus(message);
+      });
+    }
+
+    function advanceTrack(shouldPlay) {
+      ++playbackVersion;
+      currentTrack = (currentTrack + 1) % tracks.length;
+      setTrack();
+      if (shouldPlay) playMusic();
+    }
+
+    function openMusic() {
+      if (!musicPanel.hidden) return;
+      musicPanel.hidden = false;
+      setTrack();
+      playMusic();
+    }
+
+    toggle.addEventListener('click', () => {
+      if (audio.paused) {
+        playMusic();
+      } else {
+        ++playbackVersion;
+        audio.pause();
+      }
+    });
+    document.getElementById('music-next').addEventListener('click', () => advanceTrack(!audio.paused));
+    audio.addEventListener('play', syncMusicButton);
+    audio.addEventListener('pause', syncMusicButton);
+    audio.addEventListener('ended', () => advanceTrack(true));
+    audio.addEventListener('error', () => setMusicStatus('Bài này chưa phát được. Bạn có thể chọn Bài tiếp.'));
+
     function celebrate() {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const colors = ['#b55177', '#ed9989', '#efb64f', '#8e9e7b'];
@@ -271,6 +369,7 @@
         screens.forEach((screen) => { screen.hidden = screen !== target; });
         target.querySelector('h1, h2').focus();
         window.scrollTo(0, 0);
+        if (target.id === 'letter') openMusic();
         if (target.id === 'wishes') celebrate();
       });
     });
