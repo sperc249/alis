@@ -259,7 +259,7 @@
       <img src="assets/cinna/umbrella.png" alt="" width="1254" height="1254" decoding="async">
       <img class="sticker-plane" src="assets/cinna/plane.png" alt="" width="1552" height="1013" decoding="async">
     </div>
-    <aside class="music-panel" id="music-panel" aria-label="Nhạc nền" hidden>
+    <aside class="music-panel" id="music-panel" aria-label="Nhạc nền">
       <p id="music-track" aria-live="polite"></p>
       <div class="music-controls">
         <button class="secondary" type="button" id="music-toggle">Bật nhạc</button>
@@ -357,13 +357,13 @@
       { title: 'Không Buông', file: 'Không Buông.m4a' },
       { title: 'Tìm Em', file: 'tìm em.m4a' },
     ];
-    const musicPanel = document.getElementById('music-panel');
     const audio = document.getElementById('background-music');
     const title = document.getElementById('music-track');
     const toggle = document.getElementById('music-toggle');
     const status = document.getElementById('music-status');
     let currentTrack = 0;
     let playbackVersion = 0;
+    let hasOpenedCard = false;
 
     function setMusicStatus(message) {
       status.textContent = message;
@@ -402,10 +402,9 @@
     }
 
     function openMusic() {
-      if (!musicPanel.hidden) return;
-      musicPanel.hidden = false;
-      setTrack();
-      playMusic();
+      if (hasOpenedCard) return;
+      hasOpenedCard = true;
+      if (audio.paused) playMusic();
     }
 
     toggle.addEventListener('click', () => {
@@ -421,6 +420,7 @@
     audio.addEventListener('pause', syncMusicButton);
     audio.addEventListener('ended', () => advanceTrack(true));
     audio.addEventListener('error', () => setMusicStatus('Bài này chưa phát được. Bạn có thể chọn Bài tiếp.'));
+    setTrack();
 
     function celebrate() {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
