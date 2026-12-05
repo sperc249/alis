@@ -72,6 +72,9 @@
       border: 1px solid var(--line);
       border-radius: 12px;
       background: #fff;
+      touch-action: pan-y;
+      touch-action: pan-y pinch-zoom;
+      user-select: none;
     }
     .memories figure { margin: 0; }
     .memories img {
@@ -208,11 +211,31 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
     }
-    #music-track, .music-controls { grid-column: 1; }
+    #music-track, .music-controls, .music-volume { grid-column: 1; }
     .music-sticker {
-      grid-area: 1 / 2 / span 2;
+      grid-area: 1 / 2 / span 3;
       width: clamp(46px, 20vw, 84px);
       height: auto;
+    }
+    .music-volume {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .music-volume input {
+      flex: 1;
+      width: 100%;
+      min-width: 32px;
+      margin: 0;
+      accent-color: var(--accent);
+    }
+    .music-volume output {
+      min-width: 3.5ch;
+      text-align: end;
+      font-variant-numeric: tabular-nums;
     }
     #music-status { grid-column: 1 / -1; }
     @media (max-width: 540px) and (max-height: 690px) {
@@ -286,6 +309,11 @@
       <div class="music-controls">
         <button class="secondary" type="button" id="music-toggle">Bật nhạc</button>
         <button class="secondary" type="button" id="music-next">Bài tiếp</button>
+      </div>
+      <div class="music-volume">
+        <label for="music-volume">Âm lượng</label>
+        <input type="range" id="music-volume" min="0" max="100" value="100">
+        <output for="music-volume" id="music-volume-value" aria-hidden="true">100%</output>
       </div>
       <img class="music-sticker" src="assets/cinna/best.gif" alt="" width="370" height="300" loading="lazy" decoding="async">
       <audio id="background-music" preload="none"></audio>
@@ -412,6 +440,13 @@
     const title = document.getElementById('music-track');
     const toggle = document.getElementById('music-toggle');
     const status = document.getElementById('music-status');
+    const volumeControl = document.getElementById('music-volume');
+    const volumeValue = document.getElementById('music-volume-value');
+    audio.volume = 0.5;
+    const supportsNativeVolume = audio.volume === 0.5;
+    audio.volume = 1;
+    let audioContext;
+    let volumeGain;
     let currentTrack = 0;
     let playbackVersion = 0;
     let hasOpenedCard = false;
@@ -432,7 +467,50 @@
       toggle.textContent = audio.paused ? 'Bật nhạc' : 'Tắt nhạc';
     }
 
+    function applyMusicVolume() {
+      const percent = Number(volumeControl.value);
+      const fraction = percent / 100;
+      volumeValue.value = percent + '%';
+
+      if (volumeGain) {
+        volumeGain.gain.value = fraction;
+        audio.muted = false;
+      } else if (supportsNativeVolume) {
+        audio.volume = fraction;
+      } else {
+        audio.muted = fraction === 0;
+      }
+    }
+
+    function prepareMusicVolume() {
+      if (supportsNativeVolume) return;
+      const Context = window.AudioContext || window.webkitAudioContext;
+      if (!Context) return;
+
+      if (!audioContext) {
+        try {
+          const context = new Context();
+          const gain = context.createGain();
+          gain.connect(context.destination);
+          context.createMediaElementSource(audio).connect(gain);
+          audioContext = context;
+          volumeGain = gain;
+          applyMusicVolume();
+        } catch {
+          return;
+        }
+      }
+
+      if (audioContext.state !== 'running') audioContext.resume().catch(() => {});
+    }
+
+    volumeControl.addEventListener('input', () => {
+      if (!audio.paused) prepareMusicVolume();
+      applyMusicVolume();
+    });
+
     function playMusic() {
+      prepareMusicVolume();
       const version = ++playbackVersion;
       setMusicStatus('');
       audio.play().catch((error) => {
@@ -507,10 +585,12 @@
 
     window.addEventListener('resize', fitLetter);
 
+    const memoryFrame = document.getElementById('memory-frame');
     const memorySlides = document.querySelectorAll('#memory-frame > figure');
     const previousMemory = document.getElementById('memory-prev');
     const nextMemory = document.getElementById('memory-next');
     let memoryIndex = 0;
+    let memorySwipe;
 
     function showMemory(offset) {
       memorySlides[memoryIndex].hidden = true;
@@ -522,6 +602,24 @@
     nextMemory.disabled = memorySlides.length < 2;
     previousMemory.addEventListener('click', () => showMemory(-1));
     nextMemory.addEventListener('click', () => showMemory(1));
+
+    memoryFrame.addEventListener('pointerdown', (event) => {
+      if (!event.isPrimary || event.pointerType !== 'touch' || memorySlides.length < 2) return;
+      memorySwipe = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    });
+
+    memoryFrame.addEventListener('pointerup', (event) => {
+      if (!memorySwipe || memorySwipe.id !== event.pointerId) return;
+      const dx = event.clientX - memorySwipe.x;
+      const dy = event.clientY - memorySwipe.y;
+      memorySwipe = undefined;
+      if (Math.abs(dx) < 40 || Math.abs(dx) <= Math.abs(dy) * 1.25) return;
+      showMemory(dx < 0 ? 1 : -1);
+    });
+
+    memoryFrame.addEventListener('pointercancel', (event) => {
+      if (memorySwipe?.id === event.pointerId) memorySwipe = undefined;
+    });
 
     function celebrate() {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
