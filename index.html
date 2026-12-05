@@ -246,24 +246,18 @@
       white-space: nowrap;
     }
     .letter-sheet {
-      --rule: clamp(21px, 4.5cqw, 26px);
-      border-style: solid;
-      border-color: transparent;
-      border-width: 28.26cqw 12.64cqw 66cqw;
-      border-image: url("assets/cinna/kuromi-letter.png") 208 93 574 93 fill stretch;
+      --rule: 4.264cqw;
+      position: relative;
+      aspect-ratio: 736 / 1040;
+      background: #f8fbff url("assets/cinna/kuromi-letter.png") center / contain no-repeat;
     }
     .letter-writing {
-      padding-inline: 5px;
+      position: absolute;
+      top: calc(30.43cqw - var(--baseline-offset, 3.1cqw));
+      inset-inline: 13.2%;
       color: #25496c;
-      background-color: #fdfdfe;
-      background-image: repeating-linear-gradient(
-        to bottom,
-        transparent 0 calc(var(--rule) - 3px),
-        #cad8ec calc(var(--rule) - 3px) calc(var(--rule) - 2px),
-        transparent calc(var(--rule) - 2px) var(--rule)
-      );
       text-align: left;
-      font-size: clamp(15px, 3cqw, 17px);
+      font-size: var(--letter-font, clamp(11px, 3.93cqw, 17px));
       line-height: var(--rule);
       overflow-wrap: anywhere;
     }
@@ -272,13 +266,22 @@
       color: inherit;
       line-height: inherit;
     }
-    .letter-writing p + p { margin-top: var(--rule); }
+    .letter-writing p + p { margin-top: var(--paragraph-gap, var(--rule)); }
     .letter-writing p.salutation + p { margin-top: 0; }
     .letter-writing .letter-justified {
       text-align: justify;
       text-align-last: start;
     }
+    .letter-baseline {
+      display: inline-block;
+      width: 0;
+      height: 0;
+      vertical-align: baseline;
+    }
     #letter > .actions { margin-top: 12px; }
+    @media (max-width: 540px) {
+      body:has(#letter:not([hidden])) { padding-inline: max(6px, 2vw); }
+    }
   </style>
 </head>
 <body>
@@ -453,6 +456,37 @@
     audio.addEventListener('error', () => setMusicStatus('Bài này chưa phát được. Bạn có thể chọn Bài tiếp.'));
     setTrack();
 
+    const letterSection = document.getElementById('letter');
+    const letterWriting = letterSection.querySelector('.letter-writing');
+
+    function fitLetter() {
+      if (letterSection.hidden) return;
+      letterWriting.style.removeProperty('--letter-font');
+      letterWriting.style.removeProperty('--paragraph-gap');
+      const type = window.getComputedStyle(letterWriting);
+      const lineHeight = parseFloat(type.lineHeight);
+      const availableHeight = 17 * lineHeight + 1;
+      if (letterWriting.getBoundingClientRect().height > availableHeight) {
+        letterWriting.style.setProperty('--paragraph-gap', '0px');
+      }
+
+      let fontSize = parseFloat(type.fontSize);
+      while (letterWriting.getBoundingClientRect().height > availableHeight && fontSize > 9) {
+        fontSize -= 0.25;
+        letterWriting.style.setProperty('--letter-font', fontSize + 'px');
+      }
+
+      const baseline = document.createElement('span');
+      baseline.className = 'letter-baseline';
+      baseline.setAttribute('aria-hidden', 'true');
+      letterWriting.firstElementChild.prepend(baseline);
+      const offset = baseline.getBoundingClientRect().top - letterWriting.getBoundingClientRect().top;
+      baseline.remove();
+      letterWriting.style.setProperty('--baseline-offset', offset + 'px');
+    }
+
+    window.addEventListener('resize', fitLetter);
+
     function celebrate() {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const colors = ['#b55177', '#ed9989', '#efb64f', '#8e9e7b'];
@@ -472,6 +506,7 @@
       button.addEventListener('click', () => {
         const target = document.getElementById(button.dataset.go);
         screens.forEach((screen) => { screen.hidden = screen !== target; });
+        if (target === letterSection) fitLetter();
         target.querySelector('h1, h2').focus({ preventScroll: true });
         window.scrollTo(0, 0);
         if (target.id === 'letter') openMusic();
