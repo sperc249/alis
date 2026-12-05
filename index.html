@@ -202,20 +202,19 @@
       font-size: clamp(0.9rem, 3.8vw, 1.05rem);
       line-height: 1.45;
     }
-    #greeting .greeting-actions {
+    .greeting-heading {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
       align-items: center;
       gap: clamp(4px, 2vw, 10px);
-      margin-top: clamp(9px, 2.1vw, 15px);
     }
-    .greeting-actions img {
+    #greeting .greeting-actions { margin-top: clamp(9px, 2.1vw, 15px); }
+    .greeting-heading img {
       justify-self: end;
       display: block;
       width: min(100%, 73px);
       height: auto;
     }
-    .greeting-actions button { grid-column: 2; }
     .music-panel {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
@@ -252,10 +251,12 @@
     </aside>
     <section id="greeting" aria-labelledby="greeting-title">
       <div class="greeting-content">
-        <h1 id="greeting-title" tabindex="-1" aria-label="Happy Birthday, Alis!">Alis!</h1>
+        <div class="greeting-heading">
+          <img src="assets/cinna/yay.gif" alt="" width="498" height="403" decoding="async">
+          <h1 id="greeting-title" tabindex="-1" aria-label="Happy Birthday, Alis!">Alis!</h1>
+        </div>
         <p>Hơi muộn một chút nhưng anh mong là em thích.</p>
         <div class="greeting-actions">
-          <img src="assets/cinna/yay.gif" alt="" width="498" height="403" decoding="async">
           <button type="button" data-go="letter">Mở thiệp</button>
         </div>
       </div>
