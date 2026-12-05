@@ -66,33 +66,29 @@
     button.secondary:hover { background: #f8e6e1; }
     :focus-visible { outline: 3px solid #ac5972; outline-offset: 4px; }
     .memories {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      margin: 1.25rem 0;
-    }
-    figure {
-      min-width: 0;
-      margin: 0;
+      width: min(100%, 22rem);
+      margin: 1.25rem auto 0;
       padding: 8px;
       border: 1px solid var(--line);
       border-radius: 12px;
       background: #fff;
     }
-    figure img, .photo-placeholder {
+    .memories figure { margin: 0; }
+    .memories img, .memories .photo-placeholder {
       width: 100%;
       aspect-ratio: 1;
       border-radius: 7px;
+      background: #f8e6e1;
     }
-    figure img { display: block; object-fit: cover; }
-    .photo-placeholder {
+    .memories img { display: block; object-fit: contain; }
+    .memories .photo-placeholder {
       display: grid;
       place-items: center;
-      background: #f8e6e1;
       color: var(--accent);
       font-size: 2rem;
     }
-    figcaption { padding: 8px 2px 2px; color: var(--muted); font-size: 0.9rem; }
+    .memories figcaption { padding: 8px 2px 2px; color: var(--muted); font-size: 0.9rem; }
+    #memories .photo-actions { margin-top: 0.8rem; }
     .cake {
       position: relative;
       width: 154px;
@@ -336,19 +332,23 @@
 
     <section id="memories" aria-labelledby="memories-title" hidden>
       <h2 id="memories-title" tabindex="-1">Góc kỷ niệm</h2>
-      <div class="memories">
-        <!-- Khi có ảnh thật, thay phần giữ chỗ bằng ảnh và thêm chú thích. -->
+      <div class="memories" id="memory-frame" aria-live="polite">
+        <!-- Thay phần giữ chỗ bằng thẻ img khi có ảnh thật. -->
         <figure>
           <div class="photo-placeholder" aria-hidden="true">✿</div>
           <figcaption>Kỷ niệm thứ nhất</figcaption>
         </figure>
-        <figure>
+        <figure hidden>
           <div class="photo-placeholder" aria-hidden="true">♡</div>
           <figcaption>Kỷ niệm thứ hai</figcaption>
         </figure>
       </div>
+      <div class="actions photo-actions" aria-label="Chuyển ảnh">
+        <button type="button" class="secondary" id="memory-prev" aria-controls="memory-frame">Ảnh trước</button>
+        <button type="button" class="secondary" id="memory-next" aria-controls="memory-frame">Ảnh tiếp</button>
+      </div>
       <div class="actions">
-        <button type="button" class="secondary" data-go="letter">Quay lại</button>
+        <button type="button" class="secondary" data-go="letter">Về lá thư</button>
         <button type="button" data-go="cake">Đến phần thổi nến</button>
       </div>
     </section>
@@ -489,6 +489,22 @@
     }
 
     window.addEventListener('resize', fitLetter);
+
+    const memorySlides = document.querySelectorAll('#memory-frame > figure');
+    const previousMemory = document.getElementById('memory-prev');
+    const nextMemory = document.getElementById('memory-next');
+    let memoryIndex = 0;
+
+    function showMemory(offset) {
+      memorySlides[memoryIndex].hidden = true;
+      memoryIndex = (memoryIndex + offset + memorySlides.length) % memorySlides.length;
+      memorySlides[memoryIndex].hidden = false;
+    }
+
+    previousMemory.disabled = memorySlides.length < 2;
+    nextMemory.disabled = memorySlides.length < 2;
+    previousMemory.addEventListener('click', () => showMemory(-1));
+    nextMemory.addEventListener('click', () => showMemory(1));
 
     function celebrate() {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
