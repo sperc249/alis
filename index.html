@@ -157,14 +157,14 @@
       padding-inline: 4px;
     }
     main:has(#greeting[hidden]) .greeting-stickers { display: none; }
-    .greeting-stickers img {
+    .greeting-stickers > img {
       display: block;
       width: min(38%, 145px);
       height: clamp(48px, 12svh, 104px);
       object-fit: contain;
     }
-    .greeting-stickers img:first-child { object-position: left center; }
-    .greeting-stickers img:last-child { object-position: right center; }
+    .greeting-stickers > img:first-child { object-position: left center; }
+    .greeting-stickers > img:last-child { object-position: right center; }
     .greeting-stickers .sticker-plane {
       position: absolute;
       inset-block-start: max(4px, env(safe-area-inset-top, 0px));
@@ -240,7 +240,7 @@
     #music-status { grid-column: 1 / -1; }
     @media (max-width: 540px) and (max-height: 690px) {
       body { padding-block: 10px; }
-      .greeting-stickers img { height: clamp(42px, 10svh, 65px); }
+      .greeting-stickers > img { height: clamp(42px, 10svh, 65px); }
     }
     #letter {
       container-type: inline-size;
@@ -295,13 +295,57 @@
     @media (max-width: 540px) {
       body:has(#letter:not([hidden])) { padding-inline: max(6px, 2vw); }
     }
+    body.night-mode {
+      isolation: isolate;
+      background: #0a1535;
+    }
+    body.night-mode::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: url("assets/cinna/starry-night.png") center / cover no-repeat;
+      pointer-events: none;
+    }
+    .sky-toggle {
+      position: absolute;
+      inset-block-start: max(5px, env(safe-area-inset-top, 0px));
+      inset-inline: 0;
+      margin-inline: auto;
+      display: grid;
+      place-items: center;
+      width: clamp(54px, 23vw, 90px);
+      aspect-ratio: 1;
+      padding: 0;
+      border: 0;
+      border-radius: 12px;
+      z-index: 1;
+    }
+    .sky-toggle, .sky-toggle:hover { background: transparent; }
+    .sky-toggle img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center top;
+      pointer-events: none;
+    }
+    .sky-toggle .sky-moon, .night-mode .sky-toggle .sky-sun { display: none; }
+    .night-mode .sky-toggle .sky-moon {
+      display: block;
+      filter: drop-shadow(0 0 8px #bedfff80);
+    }
+    .night-mode .sky-toggle:focus-visible { outline-color: #bfe4ff; }
   </style>
 </head>
 <body>
   <!-- Trình tự mở thiệp được lấy cảm hứng từ Happy Birthday AI v2 của Itz-Murali. -->
   <main>
-    <div class="greeting-stickers greeting-stickers-top" aria-hidden="true">
+    <div class="greeting-stickers greeting-stickers-top">
       <img src="assets/cinna/umbrella.png" alt="" width="1254" height="1254" decoding="async">
+      <button type="button" class="sky-toggle" id="sky-toggle" aria-label="Chế độ ban đêm" aria-pressed="false" title="Chuyển sang nền trời sao">
+        <img class="sky-sun" src="assets/cinna/sky-sun.png" alt="" decoding="async">
+        <img class="sky-moon" src="assets/cinna/sky-moon.png" alt="" decoding="async">
+      </button>
       <img class="sticker-plane" src="assets/cinna/plane.png" alt="" width="1552" height="1013" decoding="async">
     </div>
     <aside class="music-panel" id="music-panel" aria-label="Nhạc nền">
@@ -619,6 +663,15 @@
 
     memoryFrame.addEventListener('pointercancel', (event) => {
       if (memorySwipe?.id === event.pointerId) memorySwipe = undefined;
+    });
+
+    const skyToggle = document.getElementById('sky-toggle');
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    skyToggle.addEventListener('click', () => {
+      const night = document.body.classList.toggle('night-mode');
+      skyToggle.setAttribute('aria-pressed', String(night));
+      skyToggle.title = night ? 'Trở về nền ban ngày' : 'Chuyển sang nền trời sao';
+      themeColor.content = night ? '#0a1535' : '#ffffff';
     });
 
     function celebrate() {
