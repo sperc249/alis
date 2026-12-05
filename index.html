@@ -447,7 +447,7 @@
       <div class="cake" aria-hidden="true">
         <div class="candle"><div class="flame" id="flame"></div></div>
       </div>
-      <p id="candle-message" role="status">Nghĩ về điều cậu mong nhất trong tuổi mới.</p>
+      <p id="candle-message" role="status">Nghĩ về điều em mong nhất trong tuổi mới.</p>
       <div class="actions">
         <button type="button" class="secondary" data-go="memories">Quay lại</button>
         <button type="button" id="blow">Thổi nến</button>
@@ -457,7 +457,8 @@
 
     <section id="wishes" aria-labelledby="wishes-title" hidden>
       <h2 id="wishes-title" class="celebration" tabindex="-1">Mừng tuổi mới, Alis!</h2>
-      <p>Chúc cậu có thật nhiều ngày bình yên, nhiều chuyến đi vui và đủ can đảm để thử những điều cậu vẫn luôn muốn làm.</p>
+      <p>Chúc em có thật nhiều ngày bình yên, nhiều chuyến đi vui và đủ can đảm để thử những điều em vẫn luôn muốn làm. Chúc cho mọi lựa chọn của em đều là đúng đắn cũng như tìm được một người phù hợp để cùng em chia sẻ cuộc sống. Mong là cuộc sống sẽ nhẹ nhàng với em, đừng cố làm gì quá sức.</p>
+      <p>"Biết là đang bận rồi, nhưng mà để ý bản thân một tý. Hãy yêu bản thân trước khi yêu người khác"</p>
       <p>Và mong điều ước vừa rồi của cậu sớm thành hiện thực. ♡</p>
       <div class="actions">
         <button type="button" class="secondary" data-go="cake">Quay lại</button>
@@ -703,7 +704,7 @@
 
     blowButton.addEventListener('click', () => {
       flame.hidden = true;
-      candleMessage.textContent = 'Nến đã tắt rồi. Chúc điều ước của cậu thành hiện thực!';
+      candleMessage.textContent = 'Nến đã tắt rồi. Chúc điều ước của em thành hiện thực!';
       blowButton.hidden = true;
       wishesButton.hidden = false;
       wishesButton.focus();
@@ -711,7 +712,7 @@
 
     document.getElementById('restart').addEventListener('click', () => {
       flame.hidden = false;
-      candleMessage.textContent = 'Nghĩ về điều cậu mong nhất trong tuổi mới.';
+      candleMessage.textContent = 'Nghĩ về điều em mong nhất trong tuổi mới.';
       wishesButton.hidden = true;
       blowButton.hidden = false;
       document.querySelectorAll('.confetti').forEach((piece) => piece.remove());
