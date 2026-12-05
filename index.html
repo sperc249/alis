@@ -66,38 +66,6 @@
     button.secondary { border-color: var(--line); background: transparent; color: var(--accent-dark); }
     button.secondary:hover { background: #f8e6e1; }
     :focus-visible { outline: 3px solid #ac5972; outline-offset: 4px; }
-    .envelope {
-      width: 116px;
-      height: 78px;
-      display: grid;
-      place-items: center;
-      position: relative;
-      isolation: isolate;
-      overflow: hidden;
-      margin: 0 auto 1.75rem;
-      border-radius: 8px;
-      color: #fff;
-      background: #eeb4b8;
-      box-shadow: 0 8px 18px #833b5427;
-    }
-    .envelope::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      background: #dd939e;
-      clip-path: polygon(0 0, 100% 0, 50% 73%);
-    }
-    .envelope span {
-      display: grid;
-      place-items: center;
-      width: 30px;
-      height: 30px;
-      transform: translateY(10px);
-      border-radius: 50%;
-      background: var(--accent);
-      font-size: 17px;
-    }
     .memories {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -215,24 +183,39 @@
     .greeting-stickers .sticker-skate { object-position: center; }
     .greeting-stickers-top { margin-bottom: 4px; }
     .greeting-stickers-bottom { margin-top: 5px; }
-    .greeting-envelope-row {
+    #greeting {
+      aspect-ratio: 1;
+      display: grid;
+      align-items: center;
+      padding: 27% 9% 24%;
+      background: #d9f5ff url("assets/cinna/birthday-frame.jpg") center / 100% 100% no-repeat;
+    }
+    #greeting h1 {
+      margin: 0 0 0.35rem;
+      color: #315975;
+      font-size: clamp(1.85rem, 8vw, 3.4rem);
+    }
+    #greeting p {
+      margin: 0 auto;
+      max-width: 24ch;
+      color: #36596c;
+      font-size: clamp(0.9rem, 3.8vw, 1.05rem);
+      line-height: 1.45;
+    }
+    #greeting .greeting-actions {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
       align-items: center;
       gap: clamp(4px, 2vw, 10px);
-      margin-bottom: clamp(12px, 3svh, 24px);
+      margin-top: clamp(9px, 2.1vw, 15px);
     }
-    .greeting-envelope-row img {
+    .greeting-actions img {
       justify-self: end;
-      width: min(100%, 98px);
-      height: clamp(43px, 10svh, 82px);
-      object-fit: contain;
+      display: block;
+      width: min(100%, 73px);
+      height: auto;
     }
-    .greeting-envelope-row .envelope {
-      width: clamp(82px, 28vw, 116px);
-      height: clamp(55px, 19vw, 78px);
-      margin: 0;
-    }
+    .greeting-actions button { grid-column: 2; }
     .music-panel {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
@@ -244,17 +227,9 @@
       height: auto;
     }
     #music-status { grid-column: 1 / -1; }
-    @media (max-width: 540px) {
-      #greeting { padding: clamp(16px, 5vw, 26px); }
-      #greeting h1 { margin-bottom: 0.65rem; }
-      #greeting .actions { margin-top: 1rem; }
-    }
     @media (max-width: 540px) and (max-height: 690px) {
       body { padding-block: 10px; }
       .greeting-stickers img { height: clamp(42px, 10svh, 65px); }
-      .greeting-envelope-row { margin-bottom: 10px; }
-      #greeting h1 { font-size: clamp(1.65rem, 7vw, 2rem); }
-      #greeting p { margin-block: 0.5rem; }
     }
   </style>
 </head>
@@ -276,14 +251,13 @@
       <p id="music-status" role="status" hidden></p>
     </aside>
     <section id="greeting" aria-labelledby="greeting-title">
-      <div class="greeting-envelope-row" aria-hidden="true">
-        <img src="assets/cinna/yay.gif" alt="" width="498" height="403" decoding="async">
-        <div class="envelope"><span>♥</span></div>
-      </div>
-      <h1 id="greeting-title" tabindex="-1">Happy Birthday, Alis!</h1>
-      <p>Hơi muộn một chút nhưng anh mong là em thích.</p>
-      <div class="actions">
-        <button type="button" data-go="letter">Mở thiệp</button>
+      <div class="greeting-content">
+        <h1 id="greeting-title" tabindex="-1" aria-label="Happy Birthday, Alis!">Alis!</h1>
+        <p>Hơi muộn một chút nhưng anh mong là em thích.</p>
+        <div class="greeting-actions">
+          <img src="assets/cinna/yay.gif" alt="" width="498" height="403" decoding="async">
+          <button type="button" data-go="letter">Mở thiệp</button>
+        </div>
       </div>
     </section>
 
