@@ -172,11 +172,65 @@
       .flame { animation: none; }
       .confetti { display: none; }
     }
+    .music-panel {
+      min-width: 0;
+      margin-bottom: 14px;
+      padding: 12px;
+      border: 1px solid var(--line, #ebc9c9);
+      border-radius: 18px;
+      background: var(--paper, #fffaf4);
+    }
+    .music-panel p { margin: 0.4rem 0; }
+    .music-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+    }
+    #music-track { color: var(--ink, #442735); font-weight: 700; }
+    .music-controls { display: flex; flex-wrap: wrap; gap: 6px; }
+    .music-controls button { font-size: 0.9rem; }
+    .music-panel iframe {
+      display: block;
+      width: 100%;
+      min-height: 200px;
+      aspect-ratio: 16 / 9;
+      margin-top: 0.6rem;
+      border: 0;
+      border-radius: 10px;
+      background: #21191d;
+    }
+    #music-status { font-size: 0.875rem; }
+    #music-source { color: currentColor; }
+    @media (min-width: 900px) {
+      main:has(.music-panel:not([hidden])) {
+        width: min(100%, 60rem);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(290px, 0.65fr);
+        align-items: start;
+        gap: 16px;
+      }
+      .music-panel:not([hidden]) { grid-area: 1 / 2; margin-bottom: 0; }
+      main:has(.music-panel:not([hidden])) > section { grid-area: 1 / 1; }
+    }
   </style>
 </head>
 <body>
   <!-- Trình tự mở thiệp được lấy cảm hứng từ Happy Birthday AI v2 của Itz-Murali. -->
   <main>
+    <aside class="music-panel" id="music-panel" aria-label="Nhạc trên thiệp" hidden>
+      <div class="music-header">
+        <p id="music-track" aria-live="polite"></p>
+        <div class="music-controls">
+          <button type="button" class="secondary" id="music-toggle">Tắt nhạc</button>
+          <button type="button" class="secondary" id="music-next">Bài tiếp</button>
+        </div>
+      </div>
+      <iframe id="music-video" title="Trình phát nhạc YouTube" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      <p id="music-status" role="status" hidden></p>
+      <a id="music-source" target="_blank" rel="noopener" hidden>Mở bài này trên YouTube</a>
+    </aside>
     <section id="greeting" aria-labelledby="greeting-title">
       <div class="envelope" aria-hidden="true"><span>♥</span></div>
       <h1 id="greeting-title" tabindex="-1">Happy Birthday, Alis!</h1>
@@ -250,6 +304,128 @@
     const wishesButton = document.getElementById('open-wishes');
     const candleMessage = document.getElementById('candle-message');
 
+    const tracks = [
+      { id: 'cthtCRmTcgA', name: 'Ai Ngoài Anh – VSTRA' },
+      { id: 'skvHQIt-XyI', name: 'Xương Rồng (Intro) – Dangrangto, DONAL' },
+      { id: 'PnGk00MuNM4', name: 'Tìm Em – Hngle ft. Bảo Anh' },
+      { id: '5008LmjAq-g', name: 'Không Buông – Hngle ft. Ari' },
+      { id: '2cBuk4B8yFQ', name: 'Trạng Thái Mộng Mơ – Đỗ Hoàng Long' },
+    ];
+    const musicPanel = document.getElementById('music-panel');
+    const musicVideo = document.getElementById('music-video');
+    const musicTitle = document.getElementById('music-track');
+    const musicStatus = document.getElementById('music-status');
+    const musicSource = document.getElementById('music-source');
+    const musicToggle = document.getElementById('music-toggle');
+    let trackIndex = 0;
+    let player;
+    let playerReady = false;
+    let wantsPlayback = false;
+
+    function setMusicStatus(message, showSource = false) {
+      musicStatus.textContent = message;
+      musicStatus.hidden = !message;
+      musicSource.hidden = !showSource;
+    }
+
+    function setPlaybackIntent(play) {
+      wantsPlayback = play;
+      musicToggle.textContent = play ? 'Tắt nhạc' : 'Bật nhạc';
+    }
+
+    function loadTrack(play) {
+      const track = tracks[trackIndex];
+      musicTitle.textContent = track.name;
+      musicSource.href = 'https://www.youtube.com/watch?v=' + track.id;
+      setMusicStatus('');
+
+      if (playerReady) {
+        if (play) player.loadVideoById(track.id);
+        else player.cueVideoById(track.id);
+        return;
+      }
+
+      const params = new URLSearchParams({
+        autoplay: play ? '1' : '0',
+        enablejsapi: '1',
+        playsinline: '1',
+        origin: window.location.origin,
+      });
+      musicVideo.src = 'https://www.youtube.com/embed/' + track.id + '?' + params;
+    }
+
+    function nextTrack() {
+      trackIndex = (trackIndex + 1) % tracks.length;
+      loadTrack(wantsPlayback);
+    }
+
+    function openMusic() {
+      if (!musicPanel.hidden) return;
+      musicPanel.hidden = false;
+      const bounds = musicVideo.getBoundingClientRect();
+      const visibleHeight = Math.min(bounds.bottom, window.innerHeight) - Math.max(bounds.top, 0);
+      setPlaybackIntent(visibleHeight > bounds.height / 2 && !document.hidden);
+      loadTrack(wantsPlayback);
+
+      window.onYouTubeIframeAPIReady = () => {
+        player = new YT.Player('music-video', {
+          events: {
+            onReady(event) {
+              playerReady = true;
+              if (!wantsPlayback) event.target.pauseVideo();
+            },
+            onStateChange(event) {
+              if (event.data === YT.PlayerState.PLAYING) {
+                setPlaybackIntent(true);
+                setMusicStatus('');
+              } else if (event.data === YT.PlayerState.PAUSED) {
+                setPlaybackIntent(false);
+              } else if (event.data === YT.PlayerState.ENDED && wantsPlayback) {
+                nextTrack();
+              }
+            },
+            onAutoplayBlocked() {
+              setPlaybackIntent(false);
+              setMusicStatus('Bấm Bật nhạc hoặc nút phát trong video để nghe.');
+            },
+            onError() {
+              setPlaybackIntent(false);
+              setMusicStatus('YouTube không phát được bài này tại đây. Bạn có thể mở bài trên YouTube hoặc chọn Bài tiếp.', true);
+            },
+          },
+        });
+      };
+
+      const script = document.createElement('script');
+      script.src = 'https://www.youtube.com/iframe_api';
+      script.addEventListener('error', () => {
+        setMusicStatus('Bạn có thể dùng nút phát trong video hoặc mở bài trên YouTube.', true);
+      });
+      document.head.append(script);
+    }
+
+    function pauseMusic() {
+      setPlaybackIntent(false);
+      if (playerReady) player.pauseVideo();
+      else loadTrack(false);
+    }
+
+    musicToggle.addEventListener('click', () => {
+      if (wantsPlayback) {
+        pauseMusic();
+        return;
+      }
+      setPlaybackIntent(true);
+      setMusicStatus('');
+      if (playerReady) player.playVideo();
+      else loadTrack(true);
+    });
+
+    document.getElementById('music-next').addEventListener('click', nextTrack);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && wantsPlayback) pauseMusic();
+    });
+
     function celebrate() {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const colors = ['#b55177', '#ed9989', '#efb64f', '#8e9e7b'];
@@ -271,6 +447,7 @@
         screens.forEach((screen) => { screen.hidden = screen !== target; });
         target.querySelector('h1, h2').focus();
         window.scrollTo(0, 0);
+        if (target.id === 'letter') openMusic();
         if (target.id === 'wishes') celebrate();
       });
     });
