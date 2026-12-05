@@ -230,6 +230,51 @@
       body { padding-block: 10px; }
       .greeting-stickers img { height: clamp(42px, 10svh, 65px); }
     }
+    #letter {
+      container-type: inline-size;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    .letter-accessible {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .letter-pages {
+      --rule: max(17px, 4.264cqw);
+      display: grid;
+      gap: 12px;
+    }
+    .letter-sheet {
+      position: relative;
+      min-width: 0;
+      height: calc(var(--rule) * 33.14);
+      background: #f8fbff url("assets/cinna/kuromi-letter.png") center / 100% 100% no-repeat;
+    }
+    .letter-writing {
+      position: absolute;
+      top: calc(var(--rule) * 7.13 - var(--baseline-offset, 0px));
+      inset-inline: 13.4%;
+      color: #25496c;
+      text-align: left;
+      font-size: clamp(13px, 2.7cqw, 17px);
+      line-height: var(--rule);
+    }
+    .letter-line {
+      height: var(--rule);
+      white-space: nowrap;
+    }
+    .letter-line:nth-child(n + 9) { margin-inline-start: 15cqw; }
+    .letter-line:nth-child(n + 12) { margin-inline-end: 24cqw; }
+    .letter-line span { display: inline-block; }
+    .letter-baseline { width: 0; height: 0; }
+    #letter > .actions { margin-top: 12px; }
   </style>
 </head>
 <body>
@@ -268,13 +313,14 @@
     </div>
 
     <section id="letter" aria-labelledby="letter-title" hidden>
-      <h2 id="letter-title" tabindex="-1">Một vài lời gửi em.</h2>
-      <div class="letter">
+      <h2 id="letter-title" class="letter-accessible" tabindex="-1">Thư gửi Alis</h2>
+      <div class="letter" id="letter-source">
         <p class="salutation">Hi Alis,</p>
         <p>Ban đầu anh thấy cái đèn không còn chỗ để viết nên mới nghĩ ra cách làm web này. Nhưng bây giờ lại chẳng biết phải viết gì cả. Giờ mà viết mấy câu chúc bình thường như mọi người vẫn hay chúc thì cảm giác nó lại khách sáo với xa lạ quá nhỉ:)).</p>
         <p>Thật ra sau khi đọc được bài đăng lại trên tiktok của em, anh cũng muốn tặng sweater lắm nhưng anh nghĩ là 90% em sẽ từ chối nên anh đổi phương án khác an toàn hơn và thế là có món quà này. Hi vọng là em không chê. Cũng không biết phải nói gì nữa, chúc cho mọi lựa chọn trong đời của em đều đúng đắn, có thể tìm được một người phù hợp để chia sẻ, đừng cố gồng gánh mọi thứ quá sức.</p>
         <p>"Biết là bận rồi, nhưng mà để ý bản thân một tý."</p>
       </div>
+      <div class="letter-pages" id="letter-pages" aria-hidden="true"></div>
       <div class="actions">
         <button type="button" class="secondary" data-go="greeting">Quay lại</button>
         <button type="button" data-go="memories">Xem kỷ niệm</button>
@@ -403,6 +449,72 @@
     audio.addEventListener('error', () => setMusicStatus('Bài này chưa phát được. Bạn có thể chọn Bài tiếp.'));
     setTrack();
 
+    const letter = document.getElementById('letter');
+    const letterSource = document.getElementById('letter-source');
+    const letterPages = document.getElementById('letter-pages');
+    const rowsPerSheet = 17;
+    let letterWidth = 0;
+
+    function renderLetter() {
+      const width = letterPages.clientWidth;
+      if (!width || width === letterWidth) return;
+      letterWidth = width;
+      letterPages.replaceChildren();
+
+      let writing;
+      let rowCount = rowsPerSheet;
+      function addRow(salutation) {
+        if (rowCount === rowsPerSheet) {
+          const sheet = document.createElement('div');
+          sheet.className = 'letter-sheet';
+          writing = document.createElement('div');
+          writing.className = 'letter-writing';
+          sheet.append(writing);
+          letterPages.append(sheet);
+          rowCount = 0;
+        }
+
+        const row = document.createElement('div');
+        row.className = salutation ? 'letter-line salutation' : 'letter-line';
+        const line = document.createElement('span');
+        row.append(line);
+        writing.append(row);
+
+        if (rowCount === 0) {
+          const baseline = document.createElement('span');
+          baseline.className = 'letter-baseline';
+          row.append(baseline);
+          const offset = baseline.getBoundingClientRect().top - row.getBoundingClientRect().top;
+          writing.style.setProperty('--baseline-offset', offset + 'px');
+          baseline.remove();
+        }
+        rowCount++;
+        return { row, line };
+      }
+
+      letterSource.querySelectorAll('p').forEach((paragraph, index) => {
+        const words = paragraph.textContent.trim().split(/\s+/);
+        if (!words[0]) return;
+        if (index > 0 && rowCount < rowsPerSheet - 1) addRow(false);
+        const salutation = paragraph.classList.contains('salutation');
+        let { row, line } = addRow(salutation);
+        for (const word of words) {
+          const previous = line.textContent;
+          line.textContent = previous ? previous + ' ' + word : word;
+          if (previous && line.offsetWidth > row.clientWidth) {
+            line.textContent = previous;
+            ({ row, line } = addRow(salutation));
+            line.textContent = word;
+          }
+        }
+      });
+      letterSource.classList.add('letter-accessible');
+    }
+
+    window.addEventListener('resize', () => {
+      if (!letter.hidden) renderLetter();
+    });
+
     function celebrate() {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const colors = ['#b55177', '#ed9989', '#efb64f', '#8e9e7b'];
@@ -422,7 +534,8 @@
       button.addEventListener('click', () => {
         const target = document.getElementById(button.dataset.go);
         screens.forEach((screen) => { screen.hidden = screen !== target; });
-        target.querySelector('h1, h2').focus();
+        if (target === letter) renderLetter();
+        target.querySelector('h1, h2').focus({ preventScroll: true });
         window.scrollTo(0, 0);
         if (target.id === 'letter') openMusic();
         if (target.id === 'wishes') celebrate();
