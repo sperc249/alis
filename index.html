@@ -372,7 +372,7 @@
         <p>Hơi muộn một chút nhưng anh mong là em thích.</p>
         <p>Bấm vào hình mặt trời để đổi nền nhé:v</p>
         <div class="greeting-actions">
-          <button type="button" data-go="letter">Mở thiệp</button>
+          <button type="button" id="open-card" data-go="letter">Mở thiệp</button>
         </div>
       </div>
     </section>
@@ -381,6 +381,15 @@
       <img class="sticker-skate" src="assets/cinna/skate.gif?v=loop" alt="" width="370" height="300" decoding="async">
       <img src="assets/cinna/boba.gif" alt="" width="498" height="403" decoding="async">
     </div>
+
+    <section id="night-note" aria-labelledby="night-note-title" hidden>
+      <h2 id="night-note-title" class="celebration" tabindex="-1">Lời nhắn khuya</h2>
+      <!-- Viết nội dung trang đêm ở đây, bên trong thẻ <p>...</p>. -->
+      <div class="actions">
+        <button type="button" class="secondary" data-go="greeting">Quay lại</button>
+        <button type="button" data-go="letter">Đọc lá thư</button>
+      </div>
+    </section>
 
     <section id="letter" aria-labelledby="letter-title" hidden>
       <h2 id="letter-title" class="letter-accessible" tabindex="-1">Thư gửi Alis</h2>
@@ -392,7 +401,7 @@
         </div>
       </div>
       <div class="actions">
-        <button type="button" class="secondary" data-go="greeting">Quay lại</button>
+        <button type="button" class="secondary" id="letter-back" data-go="greeting">Quay lại</button>
         <button type="button" data-go="memories">Xem ảnh</button>
       </div>
     </section>
@@ -482,7 +491,13 @@
   </main>
 
   <script>
+    const hourAtOpen = new Date().getHours();
     const screens = document.querySelectorAll('main > section');
+
+    if (hourAtOpen < 6) {
+      document.getElementById('open-card').dataset.go = 'night-note';
+      document.getElementById('letter-back').dataset.go = 'night-note';
+    }
     const flame = document.getElementById('flame');
     const blowButton = document.getElementById('blow');
     const wishesButton = document.getElementById('open-wishes');
@@ -711,7 +726,7 @@
         if (target === letterSection) fitLetter();
         target.querySelector('h1, h2').focus({ preventScroll: true });
         window.scrollTo(0, 0);
-        if (target.id === 'letter') openMusic();
+        if (target.id === 'letter' || target.id === 'night-note') openMusic();
         if (target.id === 'wishes') celebrate();
       });
     });
